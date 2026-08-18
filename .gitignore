@@ -1,0 +1,6 @@
+.idea
+.scala-build
+.metals
+target
+/project/project
+

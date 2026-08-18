@@ -1,0 +1,7 @@
+[settings]
+experimental = true
+lockfile = true
+
+[tools]
+java = "graalvm-community-25.0.2"
+sbt = "1"
