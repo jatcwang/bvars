@@ -32,10 +32,12 @@ jobs:
       - name: Verify x86_64 architecture
         run: test "$(uname -m)" = x86_64
       - run: sbt --client GraalVMNativeImage/packageBin
+      - name: Package native binary
+        run: tar -C target/graalvm-native-image -czf bvars_Linux_x86_64.tar.gz bvars
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: native-binary-Linux-x86_64
-          path: ${{ github.workspace }}/target/graalvm-native-image/bvars
+          path: ${{ github.workspace }}/bvars_Linux_x86_64.tar.gz
           if-no-files-found: error
           retention-days: 1
 
@@ -51,10 +53,12 @@ jobs:
       - name: Verify ARM64 architecture
         run: test "$(uname -m)" = arm64
       - run: sbt --client GraalVMNativeImage/packageBin
+      - name: Package native binary
+        run: tar -C target/graalvm-native-image -czf bvars_Darwin_arm64.tar.gz bvars
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: native-binary-Darwin-arm64
-          path: ${{ github.workspace }}/target/graalvm-native-image/bvars
+          path: ${{ github.workspace }}/bvars_Darwin_arm64.tar.gz
           if-no-files-found: error
           retention-days: 1
 
@@ -73,8 +77,8 @@ jobs:
       - name: Prepare release assets
         run: |
           mkdir release
-          install -m 0755 artifacts/native-binary-Linux-x86_64/bvars release/bvars_Linux_x86_64
-          install -m 0755 artifacts/native-binary-Darwin-arm64/bvars release/bvars_Darwin_arm64
+          cp artifacts/native-binary-Linux-x86_64/bvars_Linux_x86_64.tar.gz release/
+          cp artifacts/native-binary-Darwin-arm64/bvars_Darwin_arm64.tar.gz release/
       - name: Publish GitHub release
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
